@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-latest]
         python-version: ["3.9", "3.14"]
     steps:
       - uses: actions/checkout@v7
@@ -47,7 +47,7 @@ jobs:
       # GNOME/MATE proxy detection is only exercisable against a
       # real gsettings/dconf + dbus session, not just monkeypatched seams.
       - name: Install desktop proxy tooling (gsettings/dbus)
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y gsettings-desktop-schemas dbus-x11
@@ -57,16 +57,16 @@ jobs:
       # (.http, .https) are included in a recursive listing. Surface it in
       # the run log so that question can be answered from a real CI machine.
       - name: Probe gsettings recursive schema listing (diagnostic)
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: |
           dbus-run-session -- gsettings list-recursively org.gnome.system.proxy || true
 
       - name: Run tests (dbus session)
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: dbus-run-session -- python -m pytest -q -W error::UserWarning
 
       - name: Run tests
-        if: matrix.os != 'ubuntu-latest'
+        if: matrix.os != 'ubuntu-24.04'
         run: python -m pytest -q -W error::UserWarning
 
   # The declared floors, exercised: every runtime dependency and feature extra
@@ -75,7 +75,7 @@ jobs:
   # releases, so a floor that no longer works would otherwise go unnoticed.
   floors:
     name: Test at the declared dependency floors
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
